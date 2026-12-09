@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="system">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>WordDeck — 영어 회화 플래시카드</title>
+
+  <!-- iOS Safari PWA Home Screen Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="WordDeck">
+  <meta name="theme-color" content="#111827">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-group">
+        <h1 class="brand-title">WordDeck</h1>
+        <span id="queue-summary" class="queue-summary">불러오는 중...</span>
+      </div>
+      <div class="header-controls">
+        <select id="study-mode-select" class="mode-select" aria-label="학습 모드 선택">
+          <option value="en2ko">영 → 한</option>
+          <option value="ko2en">한 → 영</option>
+          <option value="cloze">빈칸 추론</option>
+        </select>
+        <button id="theme-toggle-btn" type="button" class="icon-btn" aria-label="다크 모드로 전환"></button>
+      </div>
+    </header>
+
+    <!-- iOS Safari Add to Home Screen Guide Banner -->
+    <div id="ios-banner" class="ios-banner hidden" role="region" aria-label="홈 화면에 추가 안내">
+      <div>
+        <strong>Safari 홈 화면에 추가하기</strong><br>
+        하단 <strong>공유 버튼(□↑)</strong>을 누른 뒤 <strong>'홈 화면에 추가'</strong>를 선택하면 앱처럼 오프라인에서도 바로 실행할 수 있습니다.
+      </div>
+      <button id="ios-banner-close" type="button" class="ios-banner-close" aria-label="안내 닫기">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+
+    <!-- Main Views -->
+    <main class="main-content">
+      <!-- View 1: Study -->
+      <section id="view-study" aria-label="플래시카드 학습">
+        <div id="study-container"></div>
+      </section>
+
+      <!-- View 2: Browse & Search -->
+      <section id="view-browse" class="hidden" aria-label="단어 탐색 및 검색">
+        <div class="search-bar-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input id="browse-search" type="search" class="search-input" placeholder="영단어, 한국어 뜻, 숙어로 검색 (3,009개)">
+        </div>
+        <div id="browse-chips" class="filter-chips">
+          <button type="button" class="chip active" data-filter="all">전체</button>
+          <button type="button" class="chip" data-filter="due">복습 예정</button>
+          <button type="button" class="chip" data-filter="new">새 카드</button>
+          <button type="button" class="chip" data-filter="learned">학습 중·완료</button>
+          <button type="button" class="chip" data-filter="leech">취약 단어</button>
+          <button type="button" class="chip" data-filter="starred">즐겨찾기</button>
+          <button type="button" class="chip" data-filter="suspended">일시정지</button>
+        </div>
+        <p id="browse-count" class="browse-count"></p>
+        <div id="browse-list" class="word-list"></div>
+        <div id="browse-load-more" class="load-more-wrap hidden">
+          <button type="button" class="secondary-btn">50개 더 보기</button>
+        </div>
+      </section>
+
+      <!-- View 3: Stats -->
+      <section id="view-stats" class="hidden" aria-label="학습 통계">
+        <div id="stats-content"></div>
+      </section>
+
+      <!-- View 4: Settings -->
+      <section id="view-settings" class="hidden" aria-label="앱 설정">
+        <div id="settings-content"></div>
+        <input id="backup-file-input" type="file" accept="application/json,.json" class="hidden">
+      </section>
+    </main>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="bottom-nav" aria-label="주요 메뉴">
+      <button type="button" class="nav-btn active" data-tab="study">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M7 10h10"></path><path d="M7 14h6"></path></svg>
+        <span>학습</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="browse">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <span>탐색</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="stats">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        <span>통계</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        <span>설정</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Shared Modal Sheet -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modal-sheet" class="modal-sheet"></div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
