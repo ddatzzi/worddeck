@@ -1,4 +1,4 @@
-const CACHE_NAME = 'worddeck-v3';
+const CACHE_NAME = 'worddeck-v4';
 const SHELL_ASSETS = [
   './',
   './index.html',

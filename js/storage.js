@@ -9,6 +9,7 @@ const SETTINGS_KEY = 'worddeck_settings';
 export const DEFAULT_SETTINGS = {
   dailyNewLimit: 20,
   dailyReviewLimit: 200,
+  cardOrder: 'random', // 'random' | 'alphabetical'
   ttsAutoPlay: false,
   ttsAccent: 'en-US',
   ttsRate: 1.0,

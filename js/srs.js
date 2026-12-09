@@ -224,6 +224,19 @@ export function reviewCard(card, rating, now = Date.now()) {
   return computeNextState(card, rating, now).card;
 }
 
+function dailyShuffleKey(id, seedStr) {
+  let h = 2166136261 >>> 0;
+  const s = `${seedStr}:${id}`;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b) >>> 0;
+  h ^= h >>> 13;
+  return h >>> 0;
+}
+
 export function buildStudyQueue(words, progressMap, settings, todayStr, todayLog = { newDone: 0, reviewDone: 0 }, now = Date.now()) {
   const learningNow = [];
   const learningAhead = [];
@@ -256,7 +269,13 @@ export function buildStudyQueue(words, progressMap, settings, todayStr, todayLog
 
   learningNow.sort((a, b) => a.card.due - b.card.due);
   learningAhead.sort((a, b) => a.card.due - b.card.due);
-  reviewDue.sort((a, b) => a.card.due - b.card.due);
+
+  if (settings.cardOrder !== 'alphabetical') {
+    reviewDue.sort((a, b) => dailyShuffleKey(a.word.id, todayStr) - dailyShuffleKey(b.word.id, todayStr));
+    newCards.sort((a, b) => dailyShuffleKey(a.word.id, todayStr) - dailyShuffleKey(b.word.id, todayStr));
+  } else {
+    reviewDue.sort((a, b) => a.card.due - b.card.due);
+  }
 
   const remainNewQuota = Math.max(0, (settings.dailyNewLimit ?? 20) - (todayLog.newDone || 0));
   const remainReviewQuota = Math.max(0, (settings.dailyReviewLimit ?? 200) - (todayLog.reviewDone || 0));

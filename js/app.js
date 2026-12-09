@@ -1265,6 +1265,26 @@ function renderSettingsView() {
   });
   g1.appendChild(createSettingRow('하루 복습 한도', '매일 소화할 최대 복습 카드 수', revInput));
 
+  const orderSel = document.createElement('select');
+  orderSel.className = 'setting-control';
+  for (const opt of [
+    { v: 'random', t: '랜덤 (추천)' },
+    { v: 'alphabetical', t: '알파벳순' }
+  ]) {
+    const o = document.createElement('option');
+    o.value = opt.v;
+    o.textContent = opt.t;
+    if ((state.settings.cardOrder || 'random') === opt.v) o.selected = true;
+    orderSel.appendChild(o);
+  }
+  orderSel.addEventListener('change', () => {
+    state.settings.cardOrder = orderSel.value;
+    saveSettings(state.settings);
+    rebuildQueue(false);
+    showToast('단어 출제 순서를 저장했습니다.');
+  });
+  g1.appendChild(createSettingRow('단어 출제 순서', '새 카드와 복습 카드가 나오는 순서', orderSel));
+
   const timerSel = document.createElement('select');
   timerSel.className = 'setting-control';
   for (const opt of [
